@@ -225,9 +225,17 @@
       padding: 12px;
       margin-bottom: 12px;
       font-size: 0.88rem;
+      text-align: center;
     }
-    .upi-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
-    .upi-id-text { font-family: monospace; font-weight: 700; font-size: 0.95rem; color: var(--green); }
+    .upi-qr-img {
+      max-width: 220px;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid #86efac;
+      margin: 10px auto 6px;
+      display: block;
+    }
     .cart-row {
       display: flex;
       justify-content: space-between;
@@ -369,7 +377,7 @@
         <ul>
           <li>Free delivery up to 2 km from Sector 33</li>
           <li>Instant WhatsApp order &amp; live location pin</li>
-          <li>Direct UPI payment option &amp; quick pickup</li>
+          <li>Scan QR payment option &amp; quick pickup</li>
           <li>Birthday, Kitty &amp; Family Functions (50–100 Guests)</li>
         </ul>
       </div>
@@ -396,7 +404,7 @@
         <p class="section-sub">Order details bharein aur WhatsApp par confirm karein</p>
 
         <div id="delivery-banner" class="delivery-note">
-          Free Delivery up to 2 km from Sector 33. Agar distance 2 km se zyada hai toh neeche distance/charge select karein.
+          Free Delivery up to 2 km from Sector 33. Agar distance 2 km se zyada hai toh neeche distance/charge select karein. Cash on Delivery par 5% extra charge lagta hai.
         </div>
 
         <div id="cart-items"></div>
@@ -407,6 +415,10 @@
         <div class="bill-line">
           <span>Delivery Charge (<span id="delivery-status-label">Free up to 2 km</span>)</span>
           <span>₹<span id="delivery-charge-display">0</span></span>
+        </div>
+        <div class="bill-line" id="cod-charge-row" style="display: none;">
+          <span>COD Charge (5%)</span>
+          <span>₹<span id="cod-charge-display">0</span></span>
         </div>
         <div class="total-bar">
           <span>Grand Total</span>
@@ -443,23 +455,23 @@
           <div class="field">
             <button type="button" id="pin-location-btn" class="btn btn-secondary btn-sm">Pin Current Location (Map)</button>
             <input type="text" id="map-link" placeholder="Location link (Pickup ke liye optional)" readonly style="margin-top: 6px; background: #f9fafb;" />
-<small id="distance-info" style="display:block; margin-top:4px; color:#b45309; font-weight:600;"></small>
+            <small id="distance-info" style="display:block; margin-top:4px; color:#b45309; font-weight:600;"></small>
           </div>
           <div class="field">
             <label for="payment-method">Payment Method</label>
             <select id="payment-method">
               <option value="UPI / QR">UPI / QR (GPay / PhonePe / Paytm)</option>
-              <option value="Cash on Delivery / Pickup">Cash on Delivery / Pickup</option>
+              <option value="Cash on Delivery / Pickup">Cash on Delivery / Pickup (+5% Charge)</option>
             </select>
           </div>
 
           <div id="upi-panel" class="upi-box">
-            <div><strong>Direct UPI Payment:</strong> Apne UPI app se neeche di gayi UPI ID par amount bhejein aur UTR/Ref No. daalein:</div>
-            <div class="upi-row">
-              <span id="upi-id-display" class="upi-id-text">"UPI ID: 7428122499@ibl",</span>
-              <button type="button" id="copy-upi-btn" class="btn btn-primary btn-sm">Copy UPI ID</button>
+            <div><strong>Scan QR to Pay via UPI:</strong></div>
+            <img src="images/upi-qr.jpeg" alt="UPI QR Code" class="upi-qr-img" />
+            <div style="font-size:0.84rem; color:#166534;">
+              GPay, PhonePe, Paytm ya kisi bhi UPI app se QR scan karke payment karein.
             </div>
-            <div class="field" style="margin-top: 10px; margin-bottom: 0;">
+            <div class="field" style="margin-top: 10px; margin-bottom: 0; text-align: left;">
               <label for="upi-utr">UPI Transaction / UTR ID (Optional)</label>
               <input type="text" id="upi-utr" placeholder="12-digit UTR ya 'Screenshot on WhatsApp'" />
             </div>
@@ -521,7 +533,7 @@
         <p><strong>Address:</strong><br />Plot No. 40, DLF Industrial Area, Sector 33, Faridabad, Haryana</p>
         <p><strong>Phone / WhatsApp:</strong><br />9718948283</p>
         <p><strong>Timings:</strong><br />12:30 PM – 10:30 PM (All Days)</p>
-        <p><strong>Delivery Policy:</strong><br />2 km tak bilkul FREE delivery.</p>
+        <p><strong>Delivery Policy:</strong><br />2 km tak bilkul FREE delivery. Cash on Delivery par 5% extra charge lagta hai.</p>
         <p style="font-size:0.86rem; color:var(--muted);">Cold drinks, dahi, chhach aur Amul butter bhi available hain (notes mein likh kar request kar sakte hain).</p>
         <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
           <a href="tel:9718948283" class="btn btn-primary btn-sm">Call Now</a>
@@ -570,7 +582,6 @@
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxhbXJZIDgHPWjj90FEgV0vXL0Ka5Z_APOfralVfwCnoEo0DWjcfFcNOy7NRGfyD3u6Zg/exec";
     const WHATSAPP_NUMBER = "919718948283";
-    const RESTAURANT_UPI_ID = "APNI_UPI_ID@okaxis";
     const OWNER_PIN = "2026";
     const STORAGE_KEY_MENU = "mohan_hotel_menu_v2";
     const STORAGE_KEY_DELIVERY = "mohan_hotel_delivery_v1";
@@ -587,7 +598,6 @@
     ];
 
     const DEFAULT_MENU_ITEMS = [
-      // Paneer Special
       { id: 101, name: "Matar Paneer", category: "Paneer Special", img: "", desc: "Classic paneer & green peas curry", inStock: true, options: [{ label: "Half", price: 180 }, { label: "Full", price: 300 }] },
       { id: 102, name: "Shahi Paneer", category: "Paneer Special", img: "", desc: "Rich aromatic gravy with paneer cubes", inStock: true, options: [{ label: "Half", price: 200 }, { label: "Full", price: 340 }] },
       { id: 103, name: "Kadhai Paneer", category: "Paneer Special", img: "", desc: "Capsicum, onion & freshly ground spices", inStock: true, options: [{ label: "Half", price: 210 }, { label: "Full", price: 360 }] },
@@ -605,15 +615,11 @@
       { id: 115, name: "Paneer Pasanda", category: "Paneer Special", img: "", desc: "Rich gravy paneer special", inStock: true, options: [{ label: "Half", price: 220 }, { label: "Full", price: 380 }] },
       { id: 116, name: "Satranga Paneer", category: "Paneer Special", img: "", desc: "Colorful veggies & paneer specialty", inStock: true, options: [{ label: "Half", price: 220 }, { label: "Full", price: 380 }] },
       { id: 117, name: "Paneer Kali Mirch", category: "Paneer Special", img: "", desc: "Black pepper flavored paneer gravy", inStock: true, options: [{ label: "Half", price: 220 }, { label: "Full", price: 380 }] },
-
-      // Dal Special
       { id: 201, name: "Dal Fry", category: "Dal Special", img: "", desc: "Yellow dal tempered with desi ghee & spices", inStock: true, options: [{ label: "Half", price: 120 }, { label: "Full", price: 190 }] },
       { id: 202, name: "Dal Paneer", category: "Dal Special", img: "", desc: "Dal cooked with soft paneer cubes", inStock: true, options: [{ label: "Half", price: 160 }, { label: "Full", price: 260 }] },
       { id: 203, name: "Dal Handi", category: "Dal Special", img: "", desc: "Handi style flavorful dal", inStock: true, options: [{ label: "Half", price: 170 }, { label: "Full", price: 280 }] },
       { id: 204, name: "Dal Makhni", category: "Dal Special", img: "", desc: "Slow-simmered black lentil in butter & cream", inStock: true, options: [{ label: "Half", price: 180 }, { label: "Full", price: 300 }] },
       { id: 205, name: "Dal Tadka", category: "Dal Special", img: "", desc: "Smoky garlic & cumin tadka dal", inStock: true, options: [{ label: "Half", price: 140 }, { label: "Full", price: 220 }] },
-
-      // Indian Veges & Chaap
       { id: 301, name: "Mix Veg", category: "Indian Veges", img: "", desc: "Assorted seasonal vegetables masala", inStock: true, options: [{ label: "Half", price: 160 }, { label: "Full", price: 260 }] },
       { id: 302, name: "Navratan Korma", category: "Indian Veges", img: "", desc: "Sweet & rich mixed veg & dry-fruit korma", inStock: true, options: [{ label: "Half", price: 220 }, { label: "Full", price: 380 }] },
       { id: 303, name: "Shahi Kaju Curry", category: "Indian Veges", img: "", desc: "Cashew nuts in rich royal gravy", inStock: true, options: [{ label: "Half", price: 220 }, { label: "Full", price: 380 }] },
@@ -640,8 +646,6 @@
       { id: 324, name: "Chaap Matar", category: "Indian Veges", img: "", desc: "Soya chaap & green peas masala", inStock: true, options: [{ label: "Half", price: 150 }, { label: "Full", price: 240 }] },
       { id: 325, name: "Kadhi Pakoda", category: "Indian Veges", img: "", desc: "Besan kadhi with soft pakodas", inStock: true, options: [{ label: "Half", price: 130 }, { label: "Full", price: 200 }] },
       { id: 326, name: "Dahi Fry", category: "Indian Veges", img: "", desc: "Tempered curd fry", inStock: true, options: [{ label: "Half", price: 140 }, { label: "Full", price: 220 }] },
-
-      // Mushroom Special
       { id: 401, name: "Matar Mushroom", category: "Mushroom Special", img: "", desc: "Mushroom & green peas in rich gravy", inStock: true, options: [{ label: "Half", price: 190 }, { label: "Full", price: 320 }] },
       { id: 402, name: "Kadhai Mushroom", category: "Mushroom Special", img: "", desc: "Mushroom & capsicum in kadhai spices", inStock: true, options: [{ label: "Half", price: 220 }, { label: "Full", price: 380 }] },
       { id: 403, name: "Palak Mushroom", category: "Mushroom Special", img: "", desc: "Mushroom cooked in palak gravy", inStock: true, options: [{ label: "Half", price: 190 }, { label: "Full", price: 320 }] },
@@ -651,12 +655,8 @@
       { id: 407, name: "Handi Mushroom", category: "Mushroom Special", img: "", desc: "Handi style rich mushroom curry", inStock: true, options: [{ label: "Half", price: 220 }, { label: "Full", price: 380 }] },
       { id: 408, name: "Mushroom Butter Masala", category: "Mushroom Special", img: "", desc: "Creamy & buttery mushroom gravy", inStock: true, options: [{ label: "Half", price: 230 }, { label: "Full", price: 400 }] },
       { id: 409, name: "Mushroom Lababdar", category: "Mushroom Special", img: "", desc: "Rich lababdar gravy with mushrooms", inStock: true, options: [{ label: "Half", price: 230 }, { label: "Full", price: 400 }] },
-
-      // Kofta Special
       { id: 501, name: "Malai Kofta", category: "Kofta Special", img: "", desc: "Soft koftas in rich creamy gravy", inStock: true, options: [{ label: "Half", price: 220 }, { label: "Full", price: 380 }] },
       { id: 502, name: "Palak Kofta", category: "Kofta Special", img: "", desc: "Koftas served in flavorful palak gravy", inStock: true, options: [{ label: "Half", price: 220 }, { label: "Full", price: 380 }] },
-
-      // Rice Khajana
       { id: 601, name: "Plain Rice", category: "Rice Khajana", img: "", desc: "Steamed plain rice", inStock: true, options: [{ label: "Half", price: 110 }, { label: "Full", price: 170 }] },
       { id: 602, name: "Jeera Rice", category: "Rice Khajana", img: "", desc: "Fragrant jeera tempered rice", inStock: true, options: [{ label: "Half", price: 140 }, { label: "Full", price: 220 }] },
       { id: 603, name: "Veg Pulao", category: "Rice Khajana", img: "", desc: "Rice tossed with mixed vegetables & mild spices", inStock: true, options: [{ label: "Half", price: 170 }, { label: "Full", price: 280 }] },
@@ -664,13 +664,9 @@
       { id: 605, name: "Matar Pulao", category: "Rice Khajana", img: "", desc: "Green peas pulao", inStock: true, options: [{ label: "Half", price: 160 }, { label: "Full", price: 260 }] },
       { id: 606, name: "Matar Paneer Pulao", category: "Rice Khajana", img: "", desc: "Rice with matar & paneer cubes", inStock: true, options: [{ label: "Half", price: 180 }, { label: "Full", price: 280 }] },
       { id: 607, name: "Paneer Pulao", category: "Rice Khajana", img: "", desc: "Spiced rice with soft paneer pieces", inStock: true, options: [{ label: "Half", price: 200 }, { label: "Full", price: 340 }] },
-
-      // Thali Combo
       { id: 701, name: "Plain Thali", category: "Thali Combo", img: "", desc: "4 Tandoori Plain Roti + Plain Rice + Dal Fry + Gobhi Aloo", inStock: true, options: [{ label: "Plate", price: 200 }] },
       { id: 702, name: "Medium Thali", category: "Thali Combo", img: "", desc: "4 Butter Tandoori Roti + Jeera Rice + Dal Makhni + Matar Paneer + Boondi Raita", inStock: true, options: [{ label: "Plate", price: 250 }] },
       { id: 703, name: "Special Thali", category: "Thali Combo", img: "", desc: "2 Butter Tawa Roti + 1 Lachha Paratha + Jeera Rice + Dal Makhni + Shahi Paneer + Mix Veg + 2 Gulab Jamun + Raita", inStock: true, options: [{ label: "Plate", price: 340 }] },
-
-      // Paratha Junction
       { id: 801, name: "Aloo Paratha", category: "Paratha Junction", img: "", desc: "Stuffed spiced potato paratha", inStock: true, options: [{ label: "1 Pc", price: 110 }] },
       { id: 802, name: "Pyaj Paratha", category: "Paratha Junction", img: "", desc: "Crispy onion stuffed paratha", inStock: true, options: [{ label: "1 Pc", price: 120 }] },
       { id: 803, name: "Gobhi Paratha", category: "Paratha Junction", img: "", desc: "Fresh cauliflower stuffed paratha", inStock: true, options: [{ label: "1 Pc", price: 120 }] },
@@ -683,8 +679,6 @@
       { id: 810, name: "Mix Paratha", category: "Paratha Junction", img: "", desc: "Mixed stuffing paratha", inStock: true, options: [{ label: "1 Pc", price: 140 }] },
       { id: 811, name: "Lachha Paratha", category: "Paratha Junction", img: "", desc: "Flaky layered wheat paratha", inStock: true, options: [{ label: "1 Pc", price: 100 }] },
       { id: 812, name: "Lachha Masala Paratha", category: "Paratha Junction", img: "", desc: "Spiced layered lachha paratha", inStock: true, options: [{ label: "1 Pc", price: 130 }] },
-
-      // Tandoori Naan & Roti
       { id: 901, name: "Butter Naan", category: "Roti & Naan", img: "", desc: "Soft tandoori naan brushed with butter", inStock: true, options: [{ label: "1 Pc", price: 100 }] },
       { id: 902, name: "Garlic Naan", category: "Roti & Naan", img: "", desc: "Garlic & coriander topped tandoori naan", inStock: true, options: [{ label: "1 Pc", price: 110 }] },
       { id: 903, name: "Chur Chur Naan", category: "Roti & Naan", img: "", desc: "Crispy stuffed chur chur naan", inStock: true, options: [{ label: "1 Pc", price: 150 }] },
@@ -695,20 +689,14 @@
       { id: 908, name: "Tandoori Butter Roti", category: "Roti & Naan", img: "", desc: "Tandoor baked roti with butter", inStock: true, options: [{ label: "1 Pc", price: 63 }] },
       { id: 909, name: "Tawa Plain Roti", category: "Roti & Naan", img: "", desc: "Ghar jaisi tawa roti", inStock: true, options: [{ label: "1 Pc", price: 63 }] },
       { id: 910, name: "Tawa Butter Roti", category: "Roti & Naan", img: "", desc: "Butter tawa roti", inStock: true, options: [{ label: "1 Pc", price: 65 }] },
-
-      // Salad & Raita
       { id: 1001, name: "Green Salad", category: "Salad & Raita", img: "", desc: "Fresh cucumber, tomato, onion & lemon", inStock: true, options: [{ label: "Plate", price: 100 }] },
       { id: 1002, name: "Boondi Raita", category: "Salad & Raita", img: "", desc: "Chilled curd with crispy boondi", inStock: true, options: [{ label: "Bowl", price: 90 }] },
       { id: 1003, name: "Mix Raita", category: "Salad & Raita", img: "", desc: "Curd with chopped veggies & masala", inStock: true, options: [{ label: "Bowl", price: 110 }] },
-
-      // Tandoori Starters
       { id: 1101, name: "Malai Chaap", category: "Tandoori Starters", img: "", desc: "Creamy & mild roasted soya chaap", inStock: true, options: [{ label: "Half", price: 200 }, { label: "Full", price: 340 }] },
       { id: 1102, name: "Afghani Chaap", category: "Tandoori Starters", img: "", desc: "Rich Afghani spiced chaap", inStock: true, options: [{ label: "Half", price: 220 }, { label: "Full", price: 350 }] },
       { id: 1103, name: "Tandoori Chaap Masala", category: "Tandoori Starters", img: "", desc: "Spicy tandoori masala soya chaap", inStock: true, options: [{ label: "Half", price: 160 }, { label: "Full", price: 250 }] },
       { id: 1104, name: "Paneer Tikka", category: "Tandoori Starters", img: "", desc: "Char-grilled spiced paneer & veggies", inStock: true, options: [{ label: "Half", price: 220 }, { label: "Full", price: 300 }] },
       { id: 1105, name: "Hariyali Paneer Tikka", category: "Tandoori Starters", img: "", desc: "Mint & coriander marinated paneer tikka", inStock: true, options: [{ label: "Half", price: 210 }, { label: "Full", price: 310 }] },
-
-      // Breakfast & Sweets
       { id: 1201, name: "Bedmi Poori Sabji", category: "Breakfast & Sweets", img: "", desc: "Crispy bedmi poori with aloo sabji", inStock: true, options: [{ label: "Plate", price: 100 }] },
       { id: 1202, name: "Breakfast Raita", category: "Breakfast & Sweets", img: "", desc: "Fresh raita for breakfast", inStock: true, options: [{ label: "Plate", price: 75 }] },
       { id: 1203, name: "Samosa", category: "Breakfast & Sweets", img: "", desc: "Crispy potato-peas samosa", inStock: true, options: [{ label: "1 Pc", price: 65 }] },
@@ -716,8 +704,6 @@
       { id: 1205, name: "Bread Pakoda", category: "Breakfast & Sweets", img: "", desc: "Stuffed bread pakoda with chutney", inStock: true, options: [{ label: "1 Pc", price: 70 }] },
       { id: 1206, name: "Gulab Jamun", category: "Breakfast & Sweets", img: "", desc: "Warm & soft gulab jamun", inStock: true, options: [{ label: "1 Pc", price: 80 }] },
       { id: 1207, name: "Sponge Rasgulla", category: "Breakfast & Sweets", img: "", desc: "Juicy spongy rasgulla", inStock: true, options: [{ label: "1 Pc", price: 90 }] },
-
-      // South Style Dishes
       { id: 1301, name: "Idli Sambar", category: "South Indian", img: "", desc: "Steamed idli served with sambar", inStock: true, options: [{ label: "Plate", price: 120 }] },
       { id: 1302, name: "Vada Sambar", category: "South Indian", img: "", desc: "Crispy medu vada with sambar", inStock: true, options: [{ label: "Plate", price: 120 }] },
       { id: 1303, name: "Plain Dosa", category: "South Indian", img: "", desc: "Crispy golden dosa with sambar & chutney", inStock: true, options: [{ label: "Plate", price: 130 }] },
@@ -728,8 +714,6 @@
       { id: 1308, name: "Onion Aloo Masala Dosa", category: "South Indian", img: "", desc: "Onion & masala aloo stuffed dosa", inStock: true, options: [{ label: "Plate", price: 190 }] },
       { id: 1309, name: "Paneer Onion Dosa", category: "South Indian", img: "", desc: "Paneer & onion stuffed dosa", inStock: true, options: [{ label: "Plate", price: 210 }] },
       { id: 1310, name: "Cheese Paneer Onion Dosa", category: "South Indian", img: "", desc: "Loaded cheese, paneer & onion dosa", inStock: true, options: [{ label: "Plate", price: 250 }] },
-
-      // Cocktails & Beverages
       { id: 1401, name: "Cold Coffee", category: "Beverages", img: "", desc: "Chilled creamy cold coffee", inStock: true, options: [{ label: "Small", price: 120 }, { label: "Large", price: 180 }] },
       { id: 1402, name: "Blueberry Mojito", category: "Beverages", img: "", desc: "Refreshing blueberry mojito", inStock: true, options: [{ label: "Small", price: 150 }, { label: "Large", price: 230 }] },
       { id: 1403, name: "Lemon Mint Mojito", category: "Beverages", img: "", desc: "Fresh lemon & pudina cooler", inStock: true, options: [{ label: "Small", price: 110 }, { label: "Large", price: 160 }] },
@@ -739,8 +723,6 @@
       { id: 1407, name: "Mojito Mint", category: "Beverages", img: "", desc: "Classic mint mojito", inStock: true, options: [{ label: "Small", price: 130 }, { label: "Large", price: 200 }] },
       { id: 1408, name: "Hariyali Mint", category: "Beverages", img: "", desc: "Herb & mint cooler", inStock: true, options: [{ label: "Small", price: 130 }, { label: "Large", price: 200 }] },
       { id: 1409, name: "Ruby Red Grenadine", category: "Beverages", img: "", desc: "Sweet & tangy ruby red mocktail", inStock: true, options: [{ label: "Small", price: 140 }, { label: "Large", price: 210 }] },
-
-      // Chinese Starter, Noodles, Manchurian, Momos & Hot Gravies
       { id: 1501, name: "Finger Chips", category: "Chinese & Momos", img: "", desc: "Crispy golden french fries", inStock: true, options: [{ label: "Half", price: 100 }, { label: "Full", price: 140 }] },
       { id: 1502, name: "Chilli Potato", category: "Chinese & Momos", img: "", desc: "Spicy & tangy chilli potatoes", inStock: true, options: [{ label: "Half", price: 120 }, { label: "Full", price: 170 }] },
       { id: 1503, name: "Honey Chilli Potato", category: "Chinese & Momos", img: "", desc: "Sweet & spicy honey glazed potatoes", inStock: true, options: [{ label: "Half", price: 160 }, { label: "Full", price: 240 }] },
@@ -768,8 +750,6 @@
       { id: 1525, name: "Chilli Paneer Dry", category: "Chinese & Momos", img: "", desc: "Crispy chilli paneer dry", inStock: true, options: [{ label: "Half", price: 170 }, { label: "Full", price: 270 }] },
       { id: 1526, name: "Mushroom Chilli Gravy", category: "Chinese & Momos", img: "", desc: "Hot & spicy mushroom chilli gravy", inStock: true, options: [{ label: "Half", price: 190 }, { label: "Full", price: 300 }] },
       { id: 1527, name: "Mushroom Chilli Dry", category: "Chinese & Momos", img: "", desc: "Crispy mushroom chilli dry", inStock: true, options: [{ label: "Half", price: 200 }, { label: "Full", price: 320 }] },
-
-      // Continental & Combos
       { id: 1601, name: "White Sauce Pasta", category: "Continental & Combos", img: "", desc: "Creamy white sauce penne pasta", inStock: true, options: [{ label: "Half", price: 170 }, { label: "Full", price: 270 }] },
       { id: 1602, name: "Red Chilli Pasta", category: "Continental & Combos", img: "", desc: "Spicy & tangy red sauce pasta", inStock: true, options: [{ label: "Half", price: 200 }, { label: "Full", price: 330 }] },
       { id: 1603, name: "Chinese Special Combo", category: "Continental & Combos", img: "", desc: "Fried Rice + Manchurian + Finger Chips + Cold Drink (250 ml)", inStock: true, options: [{ label: "Combo", price: 239 }] },
@@ -812,7 +792,6 @@
     const cart = {};
     let selectedCategory = "All";
 
-    document.getElementById("upi-id-display").textContent = RESTAURANT_UPI_ID;
     document.getElementById("free-delivery-km-input").value = deliverySettings.freeKm;
     document.getElementById("extra-delivery-fee-input").value = deliverySettings.aboveFee;
 
@@ -840,16 +819,21 @@
       document.getElementById("owner-panel").style.display = "none";
     });
 
-    document.getElementById("copy-upi-btn").addEventListener("click", function () {
-      navigator.clipboard.writeText(RESTAURANT_UPI_ID);
-      this.textContent = "Copied!";
-      const btn = this;
-      setTimeout(function () { btn.textContent = "Copy UPI ID"; }, 2000);
-    });
+    function getPaymentMethodValue() {
+      const el = document.getElementById("payment-method");
+      return el ? el.value : "UPI / QR";
+    }
 
-    document.getElementById("payment-method").addEventListener("change", function () {
-      document.getElementById("upi-panel").style.display = this.value === "UPI / QR" ? "block" : "none";
-    });
+    function handlePaymentChange() {
+      const paymentEl = document.getElementById("payment-method");
+      const upiPanelEl = document.getElementById("upi-panel");
+      if (paymentEl && upiPanelEl) {
+        upiPanelEl.style.display = paymentEl.value === "UPI / QR" ? "block" : "none";
+      }
+      renderCart();
+    }
+
+    document.getElementById("payment-method").addEventListener("change", handlePaymentChange);
 
     document.getElementById("order-type").addEventListener("change", function () {
       const distBox = document.getElementById("delivery-distance-box");
@@ -858,6 +842,27 @@
     });
 
     document.getElementById("delivery-zone").addEventListener("change", renderCart);
+
+    document.getElementById("pin-location-btn").addEventListener("click", function () {
+      const mapInput = document.getElementById("map-link");
+      const distInfo = document.getElementById("distance-info");
+      if (!navigator.geolocation) {
+        distInfo.textContent = "Is browser mein location support nahi hai.";
+        return;
+      }
+      distInfo.textContent = "Location fetch ho rahi hai...";
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          mapInput.value = "https://maps.google.com/?q=" + lat + "," + lng;
+          distInfo.textContent = "Location pin ho gayi.";
+        },
+        function () {
+          distInfo.textContent = "Location permission allow karein ya address manually likhein.";
+        }
+      );
+    });
 
     function getDeliveryChargeInfo(subtotal) {
       const orderType = document.getElementById("order-type").value;
@@ -1009,10 +1014,26 @@
         lines.push(e.summaryLine);
       });
       const delInfo = getDeliveryChargeInfo(subtotal);
-      const grandTotal = subtotal + delInfo.charge;
-      return { subtotal, deliveryCharge: delInfo.charge, deliveryLabel: delInfo.label, deliverySummaryText: delInfo.summaryText, grandTotal, count, lines, entries };
-    }
+      const baseTotal = subtotal + delInfo.charge;
+      const paymentMethod = getPaymentMethodValue();
+      const isCod = paymentMethod.toLowerCase().includes("cash on delivery");
+      const codCharge = isCod && baseTotal > 0 ? Math.round(baseTotal * 0.05) : 0;
+      const grandTotal = baseTotal + codCharge;
 
+      return {
+        subtotal,
+        deliveryCharge: delInfo.charge,
+        deliveryLabel: delInfo.label,
+        deliverySummaryText: delInfo.summaryText,
+        codCharge,
+        isCod,
+        paymentMethod,
+        grandTotal,
+        count,
+        lines,
+        entries
+      };
+    }
     function renderCart() {
       const summary = getCartSummary();
       document.getElementById("cart-count").textContent = summary.count;
@@ -1021,8 +1042,16 @@
       document.getElementById("delivery-status-label").textContent = summary.deliveryLabel;
       document.getElementById("delivery-charge-display").textContent = summary.deliveryCharge;
       document.getElementById("cart-total").textContent = summary.grandTotal;
+
+      const codRowEl = document.getElementById("cod-charge-row");
+      const codEl = document.getElementById("cod-charge-display");
+      if (codRowEl && codEl) {
+        codEl.textContent = summary.codCharge;
+        codRowEl.style.display = summary.isCod && summary.grandTotal > 0 ? "flex" : "none";
+      }
+
       document.getElementById("delivery-banner").textContent =
-        "Free Delivery up to " + deliverySettings.freeKm + " km from Sector 33. Agar distance " + deliverySettings.freeKm + " km se zyada hai toh neeche distance select karein.";
+        "Free Delivery up to " + deliverySettings.freeKm + " km from Sector 33. Agar distance " + deliverySettings.freeKm + " km se zyada hai toh neeche distance select karein. Cash on Delivery par 5% extra charge lagta hai.";
 
       const cartEl = document.getElementById("cart-items");
       if (summary.entries.length === 0) {
@@ -1043,169 +1072,115 @@
         );
       }).join("");
     }
-function renderOwnerPanel() {
-      const el = document.getElementById("owner-menu-list");
-      if (!el || !ownerUnlocked) return;
-      const query = (document.getElementById("owner-filter-input").value || "").trim().toLowerCase();
-      const list = query
-        ? menuItems.filter(function (m) { return m.name.toLowerCase().indexOf(query) !== -1 || m.category.toLowerCase().indexOf(query) !== -1; })
-        : menuItems;
 
-      el.innerHTML = list.map(function (item) {
+    function renderOwnerPanel() {
+      const container = document.getElementById("owner-menu-list");
+      if (!container) return;
+      const query = (document.getElementById("owner-filter-input").value || "").trim().toLowerCase();
+      const list = menuItems.filter(function (item) {
+        if (!query) return true;
+        return item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+      });
+
+      container.innerHTML = list.map(function (item) {
         const inputsHtml = item.options.map(function (opt, idx) {
           return (
             '<span class="owner-price-label">' + opt.label + ': ₹</span>' +
-            '<input type="number" min="0" value="' + opt.price + '" data-item-id="' + item.id + '" data-opt-idx="' + idx + '" class="owner-price-input" />'
+            '<input type="number" min="0" value="' + opt.price + '" data-item-id="' + item.id + '" data-opt-idx="' + idx + '" class="owner-rate-input" />'
           );
-        }).join("");
+        }).join(" ");
 
         return (
           '<div class="owner-row">' +
             '<div class="owner-item-info">' +
-              '<strong>' + item.name + '</strong> <span style="color:#6b7280;font-size:0.82rem;">(' + item.category + ')</span>' +
+              '<strong>' + item.name + '</strong> <span style="font-size:0.8rem; color:#6b7280;">(' + item.category + ')</span>' +
             '</div>' +
             '<div class="owner-price-inputs">' +
+              '<label style="display:inline-flex; align-items:center; gap:5px; margin:0; font-size:0.82rem;">' +
+                '<input type="checkbox" style="width:auto;" ' + (item.inStock ? 'checked' : '') + ' data-stock-id="' + item.id + '" class="owner-stock-cb" /> In Stock' +
+              '</label>' +
               inputsHtml +
-              '<button type="button" class="btn btn-sm ' + (item.inStock ? 'btn-success' : 'btn-secondary') + '" onclick="toggleItemStock(' + item.id + ')">' +
-                (item.inStock ? 'In Stock (ON)' : 'Out of Stock (OFF)') +
-              '</button>' +
             '</div>' +
           '</div>'
         );
       }).join("");
     }
 
-    function toggleItemStock(id) {
-      const item = menuItems.find(function (m) { return m.id === id; });
-      if (!item) return;
-      item.inStock = !item.inStock;
-      saveOwnerChanges(false);
-    }
+    document.getElementById("owner-filter-input").addEventListener("input", renderOwnerPanel);
 
-    function saveOwnerChanges(showAlert) {
-      const priceInputs = document.querySelectorAll(".owner-price-input");
-      priceInputs.forEach(function (inp) {
-        const itemId = Number(inp.getAttribute("data-item-id"));
-        const optIdx = Number(inp.getAttribute("data-opt-idx"));
-        const newPrice = Number(inp.value);
-        const item = menuItems.find(function (m) { return m.id === itemId; });
-        if (item && item.options[optIdx] && !isNaN(newPrice) && newPrice >= 0) {
-          item.options[optIdx].price = newPrice;
+    document.getElementById("save-owner-settings-btn").addEventListener("click", function () {
+      const freeKm = Math.max(0, Number(document.getElementById("free-delivery-km-input").value) || 0);
+      const aboveFee = Math.max(0, Number(document.getElementById("extra-delivery-fee-input").value) || 0);
+      deliverySettings = { freeKm: freeKm, aboveFee: aboveFee };
+      localStorage.setItem(STORAGE_KEY_DELIVERY, JSON.stringify(deliverySettings));
+
+      document.querySelectorAll(".owner-stock-cb").forEach(function (cb) {
+        const id = Number(cb.getAttribute("data-stock-id"));
+        const item = menuItems.find(function (m) { return m.id === id; });
+        if (item) item.inStock = cb.checked;
+      });
+
+      document.querySelectorAll(".owner-rate-input").forEach(function (inp) {
+        const id = Number(inp.getAttribute("data-item-id"));
+        const idx = Number(inp.getAttribute("data-opt-idx"));
+        const item = menuItems.find(function (m) { return m.id === id; });
+        if (item && item.options[idx]) {
+          item.options[idx].price = Math.max(0, Number(inp.value) || 0);
         }
       });
 
-      const freeKmVal = Number(document.getElementById("free-delivery-km-input").value);
-      const aboveFeeVal = Number(document.getElementById("extra-delivery-fee-input").value);
-      deliverySettings = {
-        freeKm: !isNaN(freeKmVal) && freeKmVal >= 0 ? freeKmVal : 2,
-        aboveFee: !isNaN(aboveFeeVal) && aboveFeeVal >= 0 ? aboveFeeVal : 0
-      };
-
-      try {
-        localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(menuItems));
-        localStorage.setItem(STORAGE_KEY_DELIVERY, JSON.stringify(deliverySettings));
-      } catch (e) {}
-
+      localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(menuItems));
       renderCategories();
       renderMenu();
       renderCart();
-      renderOwnerPanel();
-      if (showAlert) alert("Menu stock, rates aur 2 km delivery settings save ho gaye!");
-    }
-
-    document.getElementById("save-owner-settings-btn").addEventListener("click", function () {
-      saveOwnerChanges(true);
+      alert("Changes save ho gaye!");
     });
 
     document.getElementById("reset-owner-settings-btn").addEventListener("click", function () {
+      if (!confirm("Kya aap default menu aur delivery settings reset karna chahte hain?")) return;
+      localStorage.removeItem(STORAGE_KEY_MENU);
+      localStorage.removeItem(STORAGE_KEY_DELIVERY);
       menuItems = cloneDefaultMenu();
       deliverySettings = { freeKm: 2, aboveFee: 0 };
       document.getElementById("free-delivery-km-input").value = 2;
       document.getElementById("extra-delivery-fee-input").value = 0;
-      try {
-        localStorage.removeItem(STORAGE_KEY_MENU);
-        localStorage.removeItem(STORAGE_KEY_DELIVERY);
-      } catch (e) {}
       renderCategories();
       renderMenu();
       renderCart();
       renderOwnerPanel();
-      alert("Default menu (+₹50 rates) aur 2 km free delivery settings restore ho gaye.");
     });
 
-    document.getElementById("owner-filter-input").addEventListener("input", renderOwnerPanel);
-
-    document.getElementById("pin-location-btn").addEventListener("click", function () {
-      const btn = this;
-      const mapInput = document.getElementById("map-link");
-      if (!navigator.geolocation) {
-        alert("Location support nahi hai. Address manually likhein.");
-        return;
-      }
-      btn.textContent = "Fetching location...";
-      navigator.geolocation.getCurrentPosition(
-        function (pos) {
-          mapInput.value = "https://maps.google.com/?q=" + pos.coords.latitude + "," + pos.coords.longitude;
-          btn.textContent = "Location Pinned";
-        },
-        function () {
-          btn.textContent = "Pin Current Location (Map)";
-          alert("Location permission nahi mili.");
-        }
-      );
-    });
-const orderTypeInput = document.getElementById("order-type");
-if (orderTypeInput) {
-  orderTypeInput.addEventListener("change", function () {
-    const isDelivery = this.value === "Delivery";
-    const mapField = document.getElementById("map-link");
-    const zoneBox = document.getElementById("delivery-distance-box");
-    if (zoneBox) zoneBox.style.display = isDelivery ? "block" : "none";
-    if (mapField) {
-      mapField.required = isDelivery;
-      mapField.placeholder = isDelivery
-        ? "Home Delivery ke liye location zaroori hai *"
-        : "Location link (Pickup ke liye optional)";
-    }
-    if (typeof renderCart === "function") renderCart();
-  });
-}
     function sendToSheet(payload) {
-      try {
-        fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {
-        console.log("Sheet save error:", err);
-      }
+      if (!APPS_SCRIPT_URL) return;
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(function () {});
     }
 
     document.getElementById("order-form").addEventListener("submit", function (e) {
       e.preventDefault();
       const summary = getCartSummary();
-      const payMethod = document.getElementById("payment-method").value;
-      const utrValue = document.getElementById("upi-utr").value.trim();
-      const paymentInfo = payMethod === "UPI / QR" && utrValue ? payMethod + " (UTR: " + utrValue + ")" : payMethod;
-      const itemsText = summary.lines.length ? summary.lines.join(", ") : "Custom Order";
-      const itemsWithDelivery = summary.lines.length
-        ? itemsText + " | Delivery: " + summary.deliverySummaryText
-        : "Custom Order | Delivery: " + summary.deliverySummaryText;
+      if (summary.count === 0) {
+        alert("Pehle menu se koi item cart mein add karein.");
+        return;
+      }
 
       const orderData = {
+        formType: "Food Order",
         name: document.getElementById("customer-name").value.trim(),
         phone: document.getElementById("customer-phone").value.trim(),
         orderType: document.getElementById("order-type").value,
         address: document.getElementById("customer-address").value.trim(),
         mapLink: document.getElementById("map-link").value.trim(),
-        items: itemsWithDelivery,
-        total: "₹" + summary.grandTotal,
-        paymentMethod: paymentInfo,
+        paymentMethod: getPaymentMethodValue(),
+        utr: document.getElementById("upi-utr").value.trim(),
         notes: document.getElementById("order-notes").value.trim(),
-        utr: payMethod === "UPI / QR" ? (utrValue || "Not entered") : "-",
-        paymentStatus: "Pending"
+        codCharge: summary.codCharge,
+        total: summary.grandTotal,
+        itemsText: summary.lines.join(", ")
       };
 
       sendToSheet(orderData);
@@ -1218,131 +1193,55 @@ if (orderTypeInput) {
         "Delivery: " + summary.deliverySummaryText,
         "Address: " + orderData.address,
         orderData.mapLink ? "Map: " + orderData.mapLink : "",
-        "Items: " + itemsText,
-        "Total: " + orderData.total,
+        "Items: " + orderData.itemsText,
+        orderData.codCharge > 0 ? "COD Charge (5%): ₹" + orderData.codCharge : "",
+        "Total: ₹" + orderData.total,
         "Payment: " + orderData.paymentMethod,
-        "Payment: " + orderData.paymentMethod,
-"UPI ID: 7428122499@ibl",
-orderData.notes ? "Notes: " + orderData.notes : "",
+        orderData.utr ? "UTR / Ref: " + orderData.utr : "",
         orderData.notes ? "Notes: " + orderData.notes : ""
-      ].filter(Boolean).join("\n");
+      ]
+        .filter(Boolean)
+        .join("\n");
 
       const waUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(waText);
-      const win = window.open(waUrl, "_blank", "noopener");
-      if (!win) {
-        window.location.href = waUrl;
-      }
+      window.open(waUrl, "_blank", "noopener");
     });
 
     document.getElementById("party-form").addEventListener("submit", function (e) {
       e.preventDefault();
       const partyData = {
+        formType: "Banquet Hall Inquiry",
         name: document.getElementById("party-name").value.trim(),
         phone: document.getElementById("party-phone").value.trim(),
-        orderType: "Party Hall Inquiry",
-        address: "Event: " + document.getElementById("party-event-type").value + " | Date: " + document.getElementById("party-date").value,
-        mapLink: "",
-        items: "Guests: " + document.getElementById("party-guests").value,
-        total: "Inquiry",
-        paymentMethod: "-",
-        notes: document.getElementById("party-notes").value.trim(),
-        utr: "-",
-        paymentStatus: "Inquiry"
+        eventType: document.getElementById("party-event-type").value,
+        date: document.getElementById("party-date").value,
+        guests: document.getElementById("party-guests").value,
+        notes: document.getElementById("party-notes").value.trim()
       };
 
       sendToSheet(partyData);
 
       const waText = [
-        "Party Hall Inquiry - Mohan Bhai Ka Tourist Family Hotel & Banquet Hall",
+        "Banquet Hall Inquiry - Mohan Bhai Ka Banquet Hall",
         "Name: " + partyData.name,
         "Phone: " + partyData.phone,
-        "Event: " + document.getElementById("party-event-type").value,
-        "Date: " + document.getElementById("party-date").value,
+        "Event: " + partyData.eventType,
+        "Date: " + partyData.date,
         "Guests: " + partyData.guests,
         partyData.notes ? "Notes: " + partyData.notes : ""
-      ].filter(Boolean).join("\n");
+      ]
+        .filter(Boolean)
+        .join("\n");
 
       const waUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(waText);
-      const win = window.open(waUrl, "_blank", "noopener");
-      if (!win) {
-        window.location.href = waUrl;
-      }
+      window.open(waUrl, "_blank", "noopener");
     });
 
-    renderBanquetGallery();
     renderOffers();
     renderCategories();
     renderMenu();
-    renderCart();
-    window.addEventListener("DOMContentLoaded", function () {
-  const orderEl = document.getElementById("order-type");
-  const mapEl = document.getElementById("map-link");
-  const distBox = document.getElementById("delivery-distance-box");
-  const zoneEl = document.getElementById("delivery-zone");
-  const pinBtn = document.getElementById("pin-location-btn");
-
-  function syncCheckout() {
-    if (!orderEl) return;
-    const isDelivery = orderEl.value === "Delivery";
-    if (distBox) distBox.style.display = isDelivery ? "block" : "none";
-    if (mapEl) {
-      mapEl.required = isDelivery;
-      mapEl.placeholder = isDelivery
-        ? "Home Delivery ke liye location pin zaroori hai *"
-        : "Location link (Pickup ke liye optional)";
-    }
-    if (!isDelivery && zoneEl) {
-      zoneEl.value = "upto2";
-      zoneEl.dispatchEvent(new Event("change"));
-    }
-    if (typeof renderCart === "function") renderCart();
-  }
-
-  if (orderEl) {
-    orderEl.addEventListener("change", syncCheckout);
-    syncCheckout();
-  }
-
-  if (pinBtn) {
-    pinBtn.addEventListener("click", function () {
-      setTimeout(function () {
-        if (!mapEl || !mapEl.value) return;
-        const match = mapEl.value.match(/q=([-0-9.]+),([-0-9.]+)/);
-        if (!match) return;
-        const lat = parseFloat(match[1]);
-        const lng = parseFloat(match[2]);
-        const toRad = (d) => (d * Math.PI) / 180;
-        const a =
-          Math.sin(toRad(lat - 28.4595) / 2) ** 2 +
-          Math.cos(toRad(28.4595)) * Math.cos(toRad(lat)) * Math.sin(toRad(lng - 77.3125) / 2) ** 2;
-        const km = +(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 1.25).toFixed(2);
-        if (zoneEl) {
-          zoneEl.value = km > 2 ? "above2" : "upto2";
-          zoneEl.dispatchEvent(new Event("change"));
-        }
-        if (typeof renderCart === "function") renderCart();
-      }, 1500);
-    });
-  }
-
-  document.addEventListener(
-    "click",
-    function (e) {
-      const btn = e.target.closest("button");
-      if (!btn || btn.id === "pin-location-btn") return;
-      const txt = (btn.textContent || "").toLowerCase();
-      if (txt.includes("whatsapp") || txt.includes("order")) {
-        if (orderEl && orderEl.value === "Delivery" && mapEl && !mapEl.value.trim()) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          alert("Home Delivery ke liye pehle 'Pin Current Location (Map)' se location pin karein.");
-          if (pinBtn) pinBtn.focus();
-        }
-      }
-    },
-    true
-  );
-});
+    renderBanquetGallery();
+    handlePaymentChange();
   </script>
 </body>
 </html>
