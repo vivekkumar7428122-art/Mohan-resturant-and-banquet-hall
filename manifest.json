@@ -1,0 +1,16 @@
+{
+  "name": "Mohan Bhai Ka Tourist Family Hotel",
+  "short_name": "Mohan Bhai",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e65100",
+  "icons": [
+    {
+      "src": "icon-512.jpg",
+      "sizes": "icon-512.jpg",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
